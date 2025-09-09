@@ -18,15 +18,14 @@ export function WholesalerForm({ wholesaler, onSave, onCancel }: WholesalerFormP
   const isEditing = !!wholesaler
 
   const [formData, setFormData] = useState({
-    id: wholesaler?.id || Date.now(),
     name: wholesaler?.name || "",
     contact: wholesaler?.contact || "",
     phone: wholesaler?.phone || "",
     products: wholesaler?.products || [],
-    expectedDelivery: wholesaler?.expectedDelivery
-      ? new Date(wholesaler.expectedDelivery).toISOString().split("T")[0]
+    expectedDelivery: wholesaler?.expected_delivery
+      ? new Date(wholesaler.expected_delivery).toISOString().split("T")[0]
       : "",
-    capitalSpent: wholesaler?.capitalSpent || 0,
+    capitalSpent: wholesaler?.capital_spent || 0,
   })
 
   const [productInput, setProductInput] = useState("")
@@ -87,16 +86,17 @@ export function WholesalerForm({ wholesaler, onSave, onCancel }: WholesalerFormP
       return
     }
 
-    // Format data for saving
     const wholesalerData = {
-      ...formData,
-      capitalSpent: Number.parseFloat(formData.capitalSpent as string) || 0,
-      expectedDelivery: formData.expectedDelivery
-        ? new Date(formData.expectedDelivery).toISOString()
-        : new Date().toISOString(),
+      ...(isEditing && wholesaler?.id && { id: wholesaler.id }), // Only include id when editing
+      name: formData.name.trim(),
+      contact: formData.contact.trim(),
+      phone: formData.phone.trim(),
+      products: formData.products,
+      capital_spent: Number.parseFloat(formData.capitalSpent as string) || 0,
+      expected_delivery: formData.expectedDelivery ? new Date(formData.expectedDelivery).toISOString() : null,
     }
 
-    console.log("[v0] Formatted wholesaler data:", wholesalerData)
+    console.log("[v0] Formatted wholesaler data for database:", wholesalerData)
 
     try {
       onSave(wholesalerData)

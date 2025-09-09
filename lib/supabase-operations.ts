@@ -122,27 +122,22 @@ export async function createWholesaler(
 ): Promise<Wholesaler | null> {
   const supabase = createClient()
 
-  // Get current user
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-  if (!user) throw new Error("User not authenticated")
+  try {
+    console.log("[v0] Creating wholesaler with data:", wholesaler)
 
-  const { data, error } = await supabase
-    .from("wholesalers")
-    .insert({
-      ...wholesaler,
-      created_by: user.id,
-    })
-    .select()
-    .single()
+    const { data, error } = await supabase.from("wholesalers").insert(wholesaler).select().single()
 
-  if (error) {
-    console.error("Error creating wholesaler:", error)
+    if (error) {
+      console.error("[v0] Error creating wholesaler:", error)
+      throw error
+    }
+
+    console.log("[v0] Successfully created wholesaler:", data)
+    return data
+  } catch (error) {
+    console.error("[v0] Failed to create wholesaler:", error)
     throw error
   }
-
-  return data
 }
 
 export async function updateWholesaler(id: string, updates: WholesalerUpdate): Promise<Wholesaler | null> {
